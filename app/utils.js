@@ -708,22 +708,16 @@ function estimatedSupply(height) {
 
 	let supply = checkpointSupply;
 
-	let i = checkpointHeight;
-	while (i < height) {
-		let nextHalvingHeight = halvingBlockInterval * Math.floor(i / halvingBlockInterval) + halvingBlockInterval;
-		
-		if (height < nextHalvingHeight) {
-			let heightDiff = height - i;
+	// The checkpoint already includes its own block. Sum each reward era
+	// through its last block, using the new subsidy at the halving height.
+	let firstHeight = checkpointHeight + 1;
+	while (firstHeight <= height) {
+		const nextHalvingHeight = (Math.floor(firstHeight / halvingBlockInterval) + 1) * halvingBlockInterval;
+		const lastHeight = Math.min(height, nextHalvingHeight - 1);
+		const blockCount = lastHeight - firstHeight + 1;
 
-			//console.log(`adding(${heightDiff}): ` + new Decimal(heightDiff).times(coinConfig.blockRewardFunction(i, global.activeBlockchain)));
-			return supply.plus(new Decimal(heightDiff).times(coinConfig.blockRewardFunction(i, global.activeBlockchain)));
-		}
-
-		let heightDiff = nextHalvingHeight - i;
-
-		supply = supply.plus(new Decimal(heightDiff).times(coinConfig.blockRewardFunction(i, global.activeBlockchain)));
-		
-		i += heightDiff;
+		supply = supply.plus(new Decimal(blockCount).times(coinConfig.blockRewardFunction(firstHeight, global.activeBlockchain)));
+		firstHeight = lastHeight + 1;
 	}
 
 	return supply;
