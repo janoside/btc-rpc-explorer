@@ -336,9 +336,9 @@ html(lang="en")
 		
 		script.
 			var serverTzOffset = "!{new Decimal(new Date().getTimezoneOffset()).dividedBy(60)}";
-			var browserTzOffset = "!{browserTzOffset}";
+			var browserTzOffset = !{JSON.stringify(String(browserTzOffset)).replace(/</g, "\\u003c")};
 			var currentBrowserTzOffset = (new Date().getTimezoneOffset() / 60).toString();
-			var userTzOffset = "!{userTzOffset}";
+			var userTzOffset = !{JSON.stringify(String(userTzOffset)).replace(/</g, "\\u003c")};
 			
 			document.addEventListener("DOMContentLoaded", function(event) {''
 				enableTooltipsAndPopovers();
