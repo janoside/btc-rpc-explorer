@@ -434,8 +434,10 @@ router.get("/changeSetting", function(req, res, next) {
 			return;
 		}
 
-		if (req.query.name == "userTzOffset") {
-			if (parseFloat(req.query.value) == NaN) {
+		if (req.query.name == "userTzOffset" || req.query.name == "browserTzOffset") {
+			let isUnset = (req.query.name == "userTzOffset" && req.query.value == "unset");
+
+			if (!isUnset && !/^[+-]?\d+(\.\d+)?$/.test(req.query.value)) {
 				res.redirect(req.headers.referer);
 
 				return;
